@@ -1,0 +1,18 @@
+:root { font-family: ui-monospace, Consolas, monospace; color: white; background: #111; }
+* { box-sizing: border-box; }
+html, body, #game-canvas, #ui-root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#game-canvas { display: block; outline: none; touch-action: none; }
+#ui-root { position: fixed; inset: 0; pointer-events: none; text-shadow: 1px 2px 0 #000; }
+.launcher, .fatal { pointer-events: auto; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(420px, 90vw); padding: 28px; background: #222e; border: 3px solid #888; box-shadow: 0 10px 40px #000b; }
+.launcher h1, .fatal h1 { margin-top: 0; }
+.launcher label { display: grid; gap: 8px; margin: 18px 0; }
+.launcher input, .launcher button { font: inherit; padding: 10px; }
+.launcher button { width: 100%; color: white; background: #4b7e36; border: 3px solid #80a969; cursor: pointer; }
+.debug { position: absolute; top: 10px; left: 10px; margin: 0; padding: 8px; background: #0008; font-size: 13px; line-height: 1.45; }
+.crosshair { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 30px; height: 30px; color: transparent; background: url("./assets/textures/gui/crosshair.png") center/30px 30px no-repeat; image-rendering: pixelated; }
+.hotbar { position: absolute; left: 50%; bottom: 22px; translate: -50%; width: 364px; height: 44px; background: url("./assets/textures/gui/hotbar.png") 0 0/364px 44px no-repeat; image-rendering: pixelated; }
+.slot { position: absolute; top: 2px; width: 40px; height: 40px; display: grid; place-items: center; }
+.slot.selected::after { content: ""; position: absolute; inset: -4px; z-index: 2; background: url("./assets/textures/gui/hotbar_selection.png") center/48px 48px no-repeat; image-rendering: pixelated; }
+.slot img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 #2228); }
+.slot em { position: absolute; z-index: 3; right: 2px; bottom: 0; color: white; font: normal 18px/1 Minecraft, ui-monospace, monospace; text-shadow: 2px 2px 0 #3f3f3f; }
+.fatal pre { white-space: pre-wrap; color: #ffb3b3; }
