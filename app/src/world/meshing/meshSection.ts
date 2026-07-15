@@ -49,8 +49,8 @@ export function meshSection(_coord: SectionCoord, blocks: Uint16Array, neighbors
       const uv = tile === undefined ? undefined : catalog.tileUvs[tile]; if (!uv) throw new Error(`Missing crossed-plane atlas UV for block ${blockId}`);
       const target = output[block.layer];
       const quads = [
-        { normal: [-0.707, 0, 0.707] as const, vertices: [[0,0,0],[1,0,1],[1,1,1],[0,1,0]] as const },
-        { normal: [0.707, 0, 0.707] as const, vertices: [[1,0,0],[0,0,1],[0,1,1],[1,1,0]] as const },
+        { normal: [0, 1, 0] as const, vertices: [[0,0,0],[1,0,1],[1,1,1],[0,1,0]] as const },
+        { normal: [0, 1, 0] as const, vertices: [[1,0,0],[0,0,1],[0,1,1],[1,1,0]] as const },
       ];
       for (const quad of quads) {
         const base = target.positions.length / 3;

@@ -4,7 +4,7 @@ Content IDs must match `namespace:path`, use lowercase ASCII characters, and rem
 
 ## Add a basic block
 
-1. Add one or more 16×16 PNG files under `src/assets/textures/block/`. Do not edit files in `../reference/`.
+1. Add one or more 16×16 PNG files under `src/assets/textures/block/`. Do not edit files in `../reference/`. (You can take the assets from `../reference/` or generate them PROGRAMATICALLY)
 2. Create `src/content/definitions/<namespace>/<block>.content.ts`.
 3. Import each PNG with `?url` and default-export a `ContentModule` containing the block. A basic opaque cube looks like:
 
@@ -107,3 +107,9 @@ features: [
 ```
 
 Trees are reconstructed from global seed/cell coordinates in every affected column, including canopy overlap from neighboring columns. Feature code must remain independent of chunk generation order. Add deterministic tests for borders, vertical section crossings, support requirements, and the intended biome distribution.
+
+## Add a cave biome
+
+Cave biomes are independent volumetric regions selected from world X/Y/Z and a vertical range. Add a `caveBiomes` entry to a content module with one or more data-driven `spaghetti`, `open`, or `classic` carvers and a registered rock palette. `selectionScale` controls the size of future 3D biome regions; carver frequency and threshold control cave scale and rarity. `rockScale` and `rockThreshold` control contiguous geological formations. The generic generator compiles namespaced rock IDs to runtime IDs and needs no content-specific branch.
+
+The six core geology textures are reproducibly generated with `npm run generate:textures`. Keep generated outputs under `src/assets/textures/block/` and commit the generator whenever its visual algorithm changes.

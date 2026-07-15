@@ -38,3 +38,24 @@ describe("registered terrain features", () => {
     expect(blockAt(sections, 4, 30, 4)).toBe(1); expect(blockAt(sections, 4, 31, 4)).toBe(7); expect(blockAt(sections, 4, 32, 4)).toBe(7);
   });
 });
+
+describe("integrated underground generation", () => {
+  it("carves caves and distributes volumetric cave-biome rock without damaging the surface", () => {
+    const undergroundCatalog: GenerationCatalog = {
+      air: 0, bedrock: 4,
+      biomes: [{ id: "test:flat", baseHeight: 60, broadAmplitude: 0, detailAmplitude: 0, frequency: 0.01, surface: 1, subsurface: 2, subsurfaceDepth: 3, stone: 3, features: [] }],
+      caveBiomes: [{
+        id: "test:underground", minY: 2, maxY: 58, selectionScale: 0.01, rockPalette: [8, 9], rockScale: 0.08, rockThreshold: -0.25,
+        carvers: [
+          { kind: "spaghetti", minY: 4, maxY: 55, frequency: 0.04, threshold: 0.3 },
+          { kind: "open", minY: 4, maxY: 45, frequency: 0.02, threshold: 0.25 },
+          { kind: "classic", minY: 4, maxY: 55, frequency: 0.06, threshold: 0.1 },
+        ],
+      }],
+    };
+    const sections = generateColumn("underground", { x: 2, z: -3 }, 0, 127, undergroundCatalog); let caves = 0; let rocks = 0;
+    for (const section of sections) for (let index = 0; index < section.blocks.length; index++) { const y = section.coord.y * 16 + Math.floor(index / 256); const block = section.blocks[index]; if (y > 2 && y < 56 && block === 0) caves++; if (block === 8 || block === 9) rocks++; }
+    expect(caves).toBeGreaterThan(0); expect(rocks).toBeGreaterThan(0);
+    const surfaceSection = sections.find((section) => section.coord.y === 3); expect(surfaceSection?.blocks[(60 % 16) * 256]).toBe(1);
+  });
+});

@@ -29,6 +29,10 @@ export function renderEngineFrame(engine: FrameEngine, renderScene: () => void):
   finally { engine.endFrame(); }
 }
 
+export function configureOutlineOverlay(scene: Pick<Scene, "setRenderingAutoClearDepthStencil">, target: Pick<Mesh, "renderingGroupId">): void {
+  target.renderingGroupId = 1; scene.setRenderingAutoClearDepthStencil(1, true, true, true);
+}
+
 async function createGraphicsEngine(canvas: HTMLCanvasElement): Promise<{ engine: AbstractEngine; backend: "WebGPU" | "WebGL 2" }> {
   try {
     if (await WebGPUEngine.IsSupportedAsync) {
@@ -60,12 +64,12 @@ export class Renderer {
     const { engine, backend } = await createGraphicsEngine(canvas);
     const scene = new Scene(engine); scene.clearColor = new Color4(0.48, 0.72, 0.95, 1); scene.fogMode = Scene.FOGMODE_LINEAR; scene.fogColor = new Color3(0.48, 0.72, 0.95);
     const camera = new UniversalCamera("player-camera", new Vector3(0, 70, 0), scene); camera.minZ = 0.05; camera.fov = 1.25;
-    const hemi = new HemisphericLight("sky", new Vector3(0, 1, 0), scene); hemi.intensity = 0.82;
+    const hemi = new HemisphericLight("sky", new Vector3(0, 1, 0), scene); hemi.intensity = 0.82; hemi.groundColor = new Color3(0.38, 0.42, 0.34);
     const sun = new DirectionalLight("sun", new Vector3(-0.5, -1, -0.4), scene); sun.intensity = 0.35;
     const atlas = await buildTextureAtlas(content, scene);
     const opaque = new StandardMaterial("blocks-opaque", scene); opaque.diffuseTexture = atlas.texture; opaque.specularColor = Color3.Black();
     const cutout = opaque.clone("blocks-cutout"); cutout.diffuseTexture = atlas.texture; cutout.useAlphaFromDiffuseTexture = true; cutout.transparencyMode = StandardMaterial.MATERIAL_ALPHATEST;
-    cutout.backFaceCulling = false; cutout.twoSidedLighting = true;
+    cutout.backFaceCulling = false; cutout.twoSidedLighting = false;
     const transparent = opaque.clone("blocks-transparent"); transparent.diffuseTexture = atlas.texture; transparent.useAlphaFromDiffuseTexture = true; transparent.transparencyMode = StandardMaterial.MATERIAL_ALPHABLEND; transparent.alpha = 0.75;
     opaque.freeze(); cutout.freeze(); transparent.freeze();
     const p = (x: number, y: number, z: number) => new Vector3(x, y, z); const low = -0.502; const high = 0.502;
@@ -73,7 +77,7 @@ export class Renderer {
       [p(low,low,low),p(high,low,low)],[p(high,low,low),p(high,low,high)],[p(high,low,high),p(low,low,high)],[p(low,low,high),p(low,low,low)],
       [p(low,high,low),p(high,high,low)],[p(high,high,low),p(high,high,high)],[p(high,high,high),p(low,high,high)],[p(low,high,high),p(low,high,low)],
       [p(low,low,low),p(low,high,low)],[p(high,low,low),p(high,high,low)],[p(high,low,high),p(high,high,high)],[p(low,low,high),p(low,high,high)],
-    ] }, scene); target.color = Color3.White(); target.alpha = 0.9; target.isVisible = false; target.isPickable = false;
+    ] }, scene); target.color = Color3.White(); target.alpha = 0.9; target.isVisible = false; target.isPickable = false; configureOutlineOverlay(scene, target);
     const renderer = new Renderer(engine, backend, scene, camera, atlas.catalog, { opaque, cutout, transparent }, target);
     renderer.resize(); window.addEventListener("resize", () => renderer.resize()); return renderer;
   }

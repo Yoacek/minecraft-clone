@@ -25,6 +25,13 @@ export async function validateContent(registries: ContentRegistries, probe?: Tex
       if (placement.spacing !== undefined && (!Number.isInteger(placement.spacing) || placement.spacing < 1)) errors.push(`${biome.id}: invalid feature spacing for ${placement.feature}`);
     }
   }
+  for (const biome of registries.caveBiomes.values()) {
+    if (!Number.isInteger(biome.minY) || !Number.isInteger(biome.maxY) || biome.maxY < biome.minY) errors.push(`${biome.id}: invalid vertical range`);
+    if (!(biome.selectionScale > 0) || !(biome.rockScale > 0) || !(biome.rockThreshold >= -1 && biome.rockThreshold <= 1)) errors.push(`${biome.id}: invalid cave biome noise settings`);
+    if (biome.rockPalette.length === 0) errors.push(`${biome.id}: empty rock palette`);
+    for (const id of biome.rockPalette) if (!registries.blocks.has(id)) errors.push(`${biome.id}: missing rock ${id}`);
+    for (const carver of biome.carvers) if (!Number.isInteger(carver.minY) || !Number.isInteger(carver.maxY) || carver.maxY < carver.minY || !(carver.frequency > 0) || !(carver.threshold > 0 && carver.threshold < 1)) errors.push(`${biome.id}: invalid ${carver.kind} carver`);
+  }
   for (const feature of registries.features.values()) {
     if (feature.kind === "tree") {
       if (!registries.blocks.has(feature.log)) errors.push(`${feature.id}: missing log ${feature.log}`);
@@ -42,7 +49,7 @@ export async function validateContent(registries: ContentRegistries, probe?: Tex
       for (const texture of Object.values(block.textures ?? {})) sources.set(`${texture.source}|${texture.overlay ?? ""}|${texture.tint ?? ""}`, texture);
       for (const texture of Object.values(block.crossTextures ?? {})) if (texture) sources.set(`${texture.source}|${texture.overlay ?? ""}|${texture.tint ?? ""}`, texture);
     }
-    for (const item of registries.items.values()) if (item.icon) sources.set(item.icon, { source: item.icon });
+    for (const item of registries.items.values()) if (item.icon) sources.set(`${item.icon.source}|${item.icon.overlay ?? ""}|${item.icon.tint ?? ""}`, item.icon);
     await Promise.all([...sources.values()].map(async (texture) => {
       try {
         await probe(texture.source);

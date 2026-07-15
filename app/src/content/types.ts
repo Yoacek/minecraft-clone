@@ -43,7 +43,7 @@ export interface ItemDefinition {
   id: NamespacedId;
   displayName: string;
   placeBlock?: NamespacedId;
-  icon?: string;
+  icon?: TextureSource;
   maxStack: number;
 }
 
@@ -67,6 +67,29 @@ export interface BiomeFeaturePlacement {
   feature: NamespacedId;
   chance: number;
   spacing?: number;
+}
+
+export type CaveCarverKind = "spaghetti" | "open" | "classic";
+
+export interface CaveCarverDefinition {
+  kind: CaveCarverKind;
+  minY: number;
+  maxY: number;
+  frequency: number;
+  threshold: number;
+}
+
+/** A volumetric biome selected from world X/Y/Z, independently of surface biomes. */
+export interface CaveBiomeDefinition {
+  id: NamespacedId;
+  displayName: string;
+  minY: number;
+  maxY: number;
+  selectionScale: number;
+  carvers: readonly CaveCarverDefinition[];
+  rockPalette: readonly NamespacedId[];
+  rockScale: number;
+  rockThreshold: number;
 }
 
 export interface RecipeDefinition { id: NamespacedId; ingredients: readonly NamespacedId[]; output: NamespacedId }
@@ -94,6 +117,7 @@ export interface ContentModule {
   blocks?: readonly BlockDefinition[];
   items?: readonly ItemDefinition[];
   biomes?: readonly BiomeDefinition[];
+  caveBiomes?: readonly CaveBiomeDefinition[];
   recipes?: readonly RecipeDefinition[];
   mobs?: readonly MobDefinition[];
   features?: readonly TerrainFeatureDefinition[];

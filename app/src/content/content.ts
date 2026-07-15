@@ -1,11 +1,12 @@
 import type { NamespacedId } from "../shared/types";
-import type { BiomeDefinition, BlockDefinition, ContentModule, ItemDefinition, MobDefinition, RecipeDefinition, TerrainFeatureDefinition } from "./types";
+import type { BiomeDefinition, BlockDefinition, CaveBiomeDefinition, ContentModule, ItemDefinition, MobDefinition, RecipeDefinition, TerrainFeatureDefinition } from "./types";
 import { compileRuntimeIds, Registry, type RuntimeIdMap } from "./registry/Registry";
 
 export interface ContentRegistries {
   blocks: Registry<BlockDefinition>;
   items: Registry<ItemDefinition>;
   biomes: Registry<BiomeDefinition>;
+  caveBiomes: Registry<CaveBiomeDefinition>;
   recipes: Registry<RecipeDefinition>;
   mobs: Registry<MobDefinition>;
   features: Registry<TerrainFeatureDefinition>;
@@ -20,7 +21,7 @@ export interface RuntimeContent {
 
 export function createRegistries(): ContentRegistries {
   return {
-    blocks: new Registry("block"), items: new Registry("item"), biomes: new Registry("biome"),
+    blocks: new Registry("block"), items: new Registry("item"), biomes: new Registry("biome"), caveBiomes: new Registry("cave biome"),
     recipes: new Registry("recipe"), mobs: new Registry("mob"), features: new Registry("terrain feature"),
   };
 }
@@ -30,6 +31,7 @@ export function registerModules(registries: ContentRegistries, modules: readonly
     for (const entry of module.blocks ?? []) registries.blocks.register(entry);
     for (const entry of module.items ?? []) registries.items.register(entry);
     for (const entry of module.biomes ?? []) registries.biomes.register(entry);
+    for (const entry of module.caveBiomes ?? []) registries.caveBiomes.register(entry);
     for (const entry of module.recipes ?? []) registries.recipes.register(entry);
     for (const entry of module.mobs ?? []) registries.mobs.register(entry);
     for (const entry of module.features ?? []) registries.features.register(entry);

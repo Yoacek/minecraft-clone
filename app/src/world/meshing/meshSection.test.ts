@@ -19,7 +19,7 @@ describe("section meshing", () => {
       expect(cross.x * normal.x + cross.y * normal.y + cross.z * normal.z).toBeLessThan(0);
     }
   });
-  it("emits crossed planes into cutout geometry without cube faces", () => { const blocks = new Uint16Array(4096); blocks[sectionIndex(3, 4, 5)] = 2; const geometry = meshSection({ x: 0, y: 0, z: 0 }, blocks, {}, catalog); expect(geometry.cutout.indices).toHaveLength(12); expect(geometry.cutout.positions).toHaveLength(24); expect(geometry.opaque.indices).toHaveLength(0); });
+  it("emits crossed planes with grass-top lighting into cutout geometry", () => { const blocks = new Uint16Array(4096); blocks[sectionIndex(3, 4, 5)] = 2; const geometry = meshSection({ x: 0, y: 0, z: 0 }, blocks, {}, catalog); expect(geometry.cutout.indices).toHaveLength(12); expect(geometry.cutout.positions).toHaveLength(24); expect(geometry.cutout.normals.every((value, index) => value === (index % 3 === 1 ? 1 : 0))).toBe(true); expect(geometry.opaque.indices).toHaveLength(0); });
   it("keeps every face between adjacent cutout cubes", () => {
     const blocks = new Uint16Array(4096); blocks[sectionIndex(1, 1, 1)] = 3; blocks[sectionIndex(2, 1, 1)] = 3;
     expect(meshSection({ x: 0, y: 0, z: 0 }, blocks, {}, catalog).cutout.indices).toHaveLength(72);

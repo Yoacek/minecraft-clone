@@ -14,6 +14,7 @@ import { Inventory } from "./gameplay/inventory/Inventory";
 import { InteractionController } from "./gameplay/interaction/InteractionController";
 import { GameUi } from "./ui/GameUi";
 import { blockToSection } from "./world/chunks/coordinates";
+import { UncappedFrameScheduler } from "./engine/platform/UncappedFrameScheduler";
 
 async function start(): Promise<void> {
   const ui = new GameUi();
@@ -24,7 +25,7 @@ async function start(): Promise<void> {
     const renderer = await Renderer.create(canvas, content); const workers = new WorkerPool(); const store = new WorldStore(content);
     const streamer = new WorldStreamer(store, workers, renderer, config, createGenerationCatalog(content), renderer.meshingCatalog);
     const player = new PlayerController(store, content); const inventory = new Inventory(); const interactions = new InteractionController(store, content, inventory, player); const input = new InputManager(canvas);
-    let accumulator = 0; let previousTime = performance.now(); let lastFrame: InputFrame = input.consume(); let lastColumn = "";
+    let accumulator = 0; let previousTime = performance.now(); let lastUiTime = -Infinity; let lastFrame: InputFrame = input.consume(); let lastColumn = "";
     const frame = (time: number): void => {
       const delta = Math.min(250, time - previousTime); previousTime = time; accumulator += delta;
       lastFrame = input.consume(); player.updateLook(lastFrame.lookX, lastFrame.lookY);
@@ -35,9 +36,10 @@ async function start(): Promise<void> {
       if (catchups === 5 && accumulator >= TICK_MS) accumulator = 0;
       const mapped = blockToSection(player.position); const column = `${mapped.section.x},${mapped.section.z}`; if (column !== lastColumn) { lastColumn = column; streamer.update({ x: mapped.section.x, z: mapped.section.z }); }
       const hit = interactions.updateTarget(); renderer.setTarget(hit?.block); renderer.updateCamera(player.interpolated(accumulator / TICK_MS), player.yaw, player.pitch, config.renderDistance);
-      ui.updateHotbar(inventory, content); ui.updateDebug(renderer, player, streamer, workers); renderer.render(); requestAnimationFrame(frame);
+      if (time - lastUiTime >= 100) { lastUiTime = time; ui.updateHotbar(inventory, content); ui.updateDebug(renderer, player, streamer, workers); }
+      renderer.render();
     };
-    streamer.update({ x: 0, z: 0 }); requestAnimationFrame(frame);
+    streamer.update({ x: 0, z: 0 }); new UncappedFrameScheduler(frame).start();
   } catch (error) { console.error(error); ui.fatal(error); }
 }
 

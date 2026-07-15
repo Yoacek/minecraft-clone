@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "generate:textures": "node scripts/generate-stone-textures.mjs",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest",

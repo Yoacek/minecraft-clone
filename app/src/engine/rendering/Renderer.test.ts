@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { renderEngineFrame, type FrameEngine } from "./Renderer";
+import { configureOutlineOverlay, renderEngineFrame, type FrameEngine } from "./Renderer";
 
 describe("renderEngineFrame", () => {
   it("begins, renders, and submits every manually scheduled frame", () => {
@@ -13,5 +13,12 @@ describe("renderEngineFrame", () => {
     const engine: FrameEngine = { beginFrame: vi.fn(), endFrame: vi.fn() };
     expect(() => renderEngineFrame(engine, () => { throw new Error("render failed"); })).toThrow("render failed");
     expect(engine.endFrame).toHaveBeenCalledOnce();
+  });
+});
+
+describe("block outline overlay", () => {
+  it("renders after a depth clear so adjacent blocks cannot hide its edges", () => {
+    const scene = { setRenderingAutoClearDepthStencil: vi.fn() }; const target = { renderingGroupId: 0 };
+    configureOutlineOverlay(scene, target); expect(target.renderingGroupId).toBe(1); expect(scene.setRenderingAutoClearDepthStencil).toHaveBeenCalledWith(1, true, true, true);
   });
 });

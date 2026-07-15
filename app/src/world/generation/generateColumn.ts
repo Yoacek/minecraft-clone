@@ -2,6 +2,7 @@ import { SECTION_VOLUME } from "../../shared/config";
 import type { ColumnCoord, SectionCoord } from "../chunks/coordinates";
 import { floorDiv, sectionIndex } from "../chunks/coordinates";
 import { coordinateRandom, fbm2, hashSeed, valueNoise2 } from "./noise";
+import { activeCaveCarvers, sampleCaveBiome, sampleCaveRock, type RuntimeCaveBiome } from "./caves";
 
 export interface RuntimeTreeFeature {
   id: string; kind: "tree"; log: number; leaves: number; support: number;
@@ -24,7 +25,7 @@ export interface RuntimeBiomeTerrain {
   features: readonly RuntimeFeaturePlacement[];
 }
 
-export interface GenerationCatalog { air: number; bedrock: number; biomes: readonly RuntimeBiomeTerrain[] }
+export interface GenerationCatalog { air: number; bedrock: number; biomes: readonly RuntimeBiomeTerrain[]; caveBiomes?: readonly RuntimeCaveBiome[] }
 export interface GeneratedSection { coord: SectionCoord; blocks: Uint16Array }
 export interface TerrainSample { biome: RuntimeBiomeTerrain; height: number }
 
@@ -64,7 +65,7 @@ export function generateColumn(seedText: string, coord: ColumnCoord, minBlockY: 
     const sectionY = floorDiv(worldY, 16); getBuffer(sectionY)[sectionIndex(worldX - minX, ((worldY % 16) + 16) % 16, worldZ - minZ)] = block;
   };
 
-  // 1. Terrain and 2. biome surface.
+  // 1. Terrain, volumetric geology/caves, and 2. biome surface.
   for (let localZ = 0; localZ < 16; localZ++) for (let localX = 0; localX < 16; localX++) {
     const worldX = minX + localX; const worldZ = minZ + localZ; const sample = sampleTerrain(seed, worldX, worldZ, catalog, minBlockY, maxBlockY); samples.set(`${worldX},${worldZ}`, sample);
     for (let worldY = minBlockY; worldY <= sample.height; worldY++) {
@@ -72,6 +73,14 @@ export function generateColumn(seedText: string, coord: ColumnCoord, minBlockY: 
       if (worldY === 0) block = catalog.bedrock;
       else if (worldY === sample.height) block = sample.biome.surface;
       else if (worldY > sample.height - sample.biome.subsurfaceDepth) block = sample.biome.subsurface;
+      else {
+        const caveBiome = sampleCaveBiome(seed, worldX, worldY, worldZ, catalog.caveBiomes ?? []);
+        if (caveBiome) {
+          block = sampleCaveRock(seed, worldX, worldY, worldZ, caveBiome) ?? block;
+          // Keep a stable roof below the surface and never carve the bedrock floor.
+          if (worldY > minBlockY + 1 && worldY <= sample.height - 5 && activeCaveCarvers(seed, worldX, worldY, worldZ, caveBiome).length > 0) block = catalog.air;
+        }
+      }
       setLocal(worldX, worldY, worldZ, block);
     }
   }

@@ -1,6 +1,8 @@
 import type { RuntimeContent } from "../../content/content";
 import type { BiomeDefinition, TerrainFeatureDefinition } from "../../content/types";
 import type { GenerationCatalog, RuntimeBiomeTerrain, RuntimeFeature } from "./generateColumn";
+import type { CaveBiomeDefinition } from "../../content/types";
+import type { RuntimeCaveBiome } from "./caves";
 
 const compileFeature = (content: RuntimeContent, feature: TerrainFeatureDefinition): RuntimeFeature => feature.kind === "tree" ? {
   ...feature, log: content.blockId(feature.log), leaves: content.blockId(feature.leaves), support: content.blockId(feature.support),
@@ -16,7 +18,12 @@ const compileBiome = (content: RuntimeContent, biome: BiomeDefinition): RuntimeB
   features: biome.features.map((placement) => ({ ...placement, feature: compileFeature(content, content.registries.features.get(placement.feature)) })),
 });
 
+const compileCaveBiome = (content: RuntimeContent, biome: CaveBiomeDefinition): RuntimeCaveBiome => ({
+  ...biome, rockPalette: biome.rockPalette.map((id) => content.blockId(id)),
+});
+
 export const createGenerationCatalog = (content: RuntimeContent): GenerationCatalog => ({
   air: content.blockId("core:air"), bedrock: content.blockId("core:bedrock"),
   biomes: content.registries.biomes.values().map((biome) => compileBiome(content, biome)).sort((a, b) => a.id.localeCompare(b.id)),
+  caveBiomes: content.registries.caveBiomes.values().map((biome) => compileCaveBiome(content, biome)).sort((a, b) => a.id.localeCompare(b.id)),
 });

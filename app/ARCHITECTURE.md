@@ -18,7 +18,7 @@ Missing sections inside a fully generated column are air. A missing column is un
 
 ## Generation and meshing
 
-Generation hashes the world seed and global X/Z coordinates. The pipeline selects a low-frequency biome, blends biome height parameters, fills stone, applies subsurface and surface blocks, places bedrock at global Y=0, then applies registered trees followed by registered vegetation. Tree anchors come from deterministic global spacing cells; each column reconstructs every tree whose canopy can overlap it, preventing seams and generation-order dependence. There are no caves, ores, or structures in v1.
+Generation hashes the world seed and global coordinates. Surface biomes remain a blended X/Z height field, while cave biomes are selected independently from X/Y/Z noise and vertical ranges. Cave-biome data supplies spaghetti, open-chamber, and classic tunnel carvers plus a rock palette, so later underground biomes can change topology and geology without generator switches. The pipeline fills terrain, applies volumetric geology and caves below a protected surface roof, then places registered trees and vegetation. Tree anchors come from deterministic global spacing cells; each column reconstructs every tree whose canopy can overlap it, preventing seams and generation-order dependence.
 
 Workers generate a column once and return a transferable buffer for each non-empty section. Meshing jobs receive a copy of one section and compact 16×16 border slices from its six neighbors. The visible-face mesher emits independent opaque, cutout, and transparent typed geometry. Its interface does not expose Babylon, so the implementation can later be replaced by greedy meshing without changing storage or rendering ownership.
 
@@ -26,7 +26,7 @@ Each worker job carries a job ID, column epoch, section coordinate, and mesh rev
 
 ## Simulation and rendering
 
-The main loop accumulates real time and runs authoritative player/world updates at 20 ticks per second, capped at five catch-up ticks per frame. Rendering uses `requestAnimationFrame` and interpolates between the last two player positions. Mouse look is applied at frame rate.
+The main loop accumulates real time and runs authoritative player/world updates at 20 ticks per second, capped at five catch-up ticks per frame. Rendering uses an uncapped `MessageChannel` task pump, independently of display refresh, and interpolates between the last two player positions. UI reconstruction is throttled separately. Mouse look is applied at frame rate.
 
 Babylon attempts WebGPU asynchronously and falls back to WebGL 2. A section produces at most one Babylon mesh for each non-empty render layer, and Babylon performs frustum culling from section bounds. The block atlas is assembled at startup from validated 16×16 sources with nearest-neighbor filtering and no mipmaps.
 
@@ -34,10 +34,10 @@ Normal blocks have no per-tick cost. Optional behavior hooks are invoked by inte
 
 ## Content and persistence
 
-`*.content.ts` modules are discovered eagerly by Vite. Registries exist for blocks, items, biomes, recipes, mobs, and terrain features. Startup rejects malformed/duplicate IDs, broken references, invalid stacks, missing textures, non-16×16 textures, or an absent technical air block before runtime IDs are created.
+`*.content.ts` modules are discovered eagerly by Vite. Registries exist for blocks, items, surface biomes, cave biomes, recipes, mobs, and terrain features. Startup rejects malformed/duplicate IDs, broken references, invalid stacks, missing textures, non-16×16 textures, or an absent technical air block before runtime IDs are created.
 
 `SaveGameV1` is versioned and groups block changes by signed section coordinate, local index, and namespaced block ID. V1 uses an in-memory repository: edits survive column unload/regeneration but are intentionally lost on refresh. A future IndexedDB adapter can implement the existing repository port.
 
 ## Known v1 limitations
 
-Persistence across refresh, vertical streaming, greedy meshing, voxel lighting, ambient occlusion, sophisticated transparent sorting, caves, ores, structures, crafting, mobs, saplings/tree growth, leaf decay, audio content, multiplayer, and mobile controls are deferred.
+Persistence across refresh, vertical streaming, greedy meshing, voxel lighting, ambient occlusion, sophisticated transparent sorting, ores, structures, crafting, mobs, saplings/tree growth, leaf decay, audio content, multiplayer, and mobile controls are deferred.
